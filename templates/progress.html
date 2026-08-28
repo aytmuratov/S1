@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}Progress — AI Study Planner{% endblock %}
+{% block content %}
+<div class="container mt-6">
+  <div class="page-head">
+    <div>
+      <h1>📈 Progress & Statistics</h1>
+      <p class="sub-title">O'quv vaqtingiz va muvaffaqiyatingiz tahlili</p>
+    </div>
+    <button class="btn" onclick="openModal('logModal')">+ Log Study Session</button>
+  </div>
+
+  <div class="grid grid-4">
+    <div class="card"><div class="card-icon">🕒</div><h3 class="stat-number">{{ "%.0f"|format(total_minutes / 60) }}h</h3><p>Jami o'quv vaqti</p></div>
+    <div class="card"><div class="card-icon">🔥</div><h3 class="stat-number">{{ streak }}</h3><p>Kunlar ketma-ketligi (streak)</p></div>
+    <div class="card"><div class="card-icon">📅</div><h3 class="stat-number">{{ days_active }}</h3><p>Faol kunlar</p></div>
+    <div class="card"><div class="card-icon">🎯</div><h3 class="stat-number">{{ goal_hits }}/{{ days_active if days_active else 0 }}</h3><p>Kunlik maqsadga yetgan</p></div>
+  </div>
+
+  <div class="grid-2 mt-6">
+    <!-- Daily bar chart -->
+    <div class="card chart-card">
+      <h3>Oxirgi 7 kun — Kunlik o'quv vaqti</h3>
+      <div class="sub" style="color:var(--muted); margin-bottom:16px">Kunlik maqsad: {{ daily_goal }} daqiqa</div>
+      <div class="chart-box">
+        {% set maxv = values|max if values else 1 %}
+        {% for i in range(labels|length) %}
+          <div class="bar-col" title="{{ labels[i] }}: {{ values[i] }} min">
+            <div class="sub" style="font-size:0.7rem;color:var(--muted);">{{ values[i] }}</div>
+            <div class="bar" style="height:{{ ((values[i] / (maxv if maxv else 1)) * 200) if values[i] else 4 }}px"></div>
+            <div class="bar-label">{{ labels[i][5:] }}</div>
+          </div>
+        {% else %}
+          <div class="empty" style="width:100%"><div class="emoji">📊</div><p>Ma'lumot yetarli emas. O'quv seans qo'shing!</p></div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Donut per subject -->
+    <div class="card chart-card">
+      <h3>Fanlar bo'yicha taqsimot</h3>
+      <div class="sub" style="color:var(--muted); margin-bottom:16px">Qaysi fanga ko'p vaqt sarflayapsiz</div>
+      {% if by_subject %}
+        {% set total = by_subject|sum(attribute='minutes') %}
+        <div class="donut">
+          <svg width="180" height="180" viewBox="0 0 180 180">
+            <circle cx="90" cy="90" r="70" fill="none" stroke="var(--card-2)" stroke-width="22"/>
+            {% set circ = 2 * 3.14159 * 70 %}
+            {% set offset = 0 %}
+            {% for s in by_subject %}
+              {% set seg = (s.minutes / total * circ) if total else 0 %}
+              <circle cx="90" cy="90" r="70" fill="none" stroke="{{ s.color }}" stroke-width="22"
+                stroke-dasharray="{{ seg }} {{ circ - seg }}" stroke-dashoffset="{{ -offset }}"
+                transform="rotate(-90 90 90)"/>
+              {% set offset = offset + seg %}
+            {% endfor %}
+          </svg>
+          <div class="donut-center"><div class="big">{{ "%.0f"|format(total / 60) }}h</div><div class="small">jami</div></div>
+        </div>
+        <div style="margin-top:20px">
+          {% for s in by_subject %}
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+              <span class="dot" style="background:{{ s.color }}"></span>
+              <span style="flex:1">{{ s.name }}</span>
+              <span class="sub" style="color:var(--muted)">{{ s.minutes // 60 }}h {{ s.minutes % 60 }}m</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty"><div class="emoji">🍩</div><p>Hali ma'lumot yo'q</p></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="grid-2 mt-6">
+    <!-- Recent sessions -->
+    <div class="card">
+      <div class="page-head" style="margin-bottom:14px">
+        <div><h3>So'nggi seanslar</h3></div>
+      </div>
+      {% if sessions %}
+        {% for s in sessions %}
+          <div class="list-item">
+            <span class="dot" style="background:{{ s.subject_color or '#6366f1' }}"></span>
+            <div class="grow">
+              <div class="title">{{ s.subject_name or 'General' }} — {{ s.duration_minutes }} min</div>
+              <div class="sub">{{ s.date }}{% if s.notes %} · {{ s.notes }}{% endif %}</div>
+            </div>
+            <a class="btn btn-danger btn-sm" href="{{ url_for('delete_session', sid=s.id) }}" data-confirm="Delete this session?">🗑️</a>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty"><div class="emoji">📖</div><p>Hali seans yo'q</p></div>
+      {% endif %}
+    </div>
+
+    <!-- Goal progress -->
+    <div class="card">
+      <h3>Vazifa bajarilishi</h3>
+      <div class="sub" style="color:var(--muted); margin-bottom:16px">Homework completion rate</div>
+      <div style="display:flex;align-items:center;gap:20px">
+        <div class="donut" style="width:140px;height:140px">
+          <svg width="140" height="140" viewBox="0 0 140 140">
+            <circle cx="70" cy="70" r="55" fill="none" stroke="var(--card-2)" stroke-width="16"/>
+            {% set circ = 2 * 3.14159 * 55 %}
+            <circle cx="70" cy="70" r="55" fill="none" stroke="#10b981" stroke-width="16"
+              stroke-dasharray="{{ completion/100 * circ }} {{ circ }}" transform="rotate(-90 70 70)"/>
+          </svg>
+          <div class="donut-center"><div class="big">{{ completion }}%</div><div class="small">bajarildi</div></div>
+        </div>
+        <div>
+          <p>O'rtacha kunlik: <strong>{{ avg }} min</strong></p>
+          <p>Kunlik maqsad: <strong>{{ daily_goal }} min</strong></p>
+          <p>Kunlik maqsadga yetilgan: <strong>{{ goal_hits }} kun</strong></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Log session modal -->
+<div class="modal" id="logModal">
+  <div class="modal-content">
+    <div class="modal-head">
+      <h3>➕ Log Study Session</h3>
+      <button class="modal-close" onclick="closeModal('logModal')">&times;</button>
+    </div>
+    <form method="post" action="{{ url_for('log_session') }}">
+      <div class="form-row">
+        <div class="field">
+          <label>Subject</label>
+          <select class="input" name="subject_id">
+            <option value="">General</option>
+            {% for s in subjects %}
+              <option value="{{ s.id }}">{{ s.icon }} {{ s.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label>Date</label>
+          <input class="input" type="date" name="date" value="{{ today }}">
+        </div>
+      </div>
+      <div class="field">
+        <label>Duration (minutes) *</label>
+        <input class="input" type="number" name="minutes" min="1" max="600" placeholder="e.g. 45" required>
+      </div>
+      <div class="field">
+        <label>Notes</label>
+        <textarea class="input" name="notes" placeholder="What did you cover?"></textarea>
+      </div>
+      <button class="btn btn-block" type="submit">Log Session</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

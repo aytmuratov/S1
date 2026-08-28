@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Weekly Planner — AI Study Planner{% endblock %}
+{% block content %}
+<div class="container mt-6">
+  <div class="page-head">
+    <div>
+      <h1>📅 Weekly Planner</h1>
+      <p class="sub-title">Haftalik reja — bo'sh vaqtlaringizga avtomatik taqsimlangan vazifalar</p>
+    </div>
+    <a href="{{ url_for('assistant') }}" class="btn">🤖 Custom AI Plan</a>
+  </div>
+
+  {% if exams_soon %}
+    <div class="card mb-4" style="border-left:4px solid #ef4444">
+      <h3>⚠️ Yaqinlashayotgan imtihonlar</h3>
+      <div class="grid grid-3 mt-4">
+        {% for e in exams_soon %}
+          <div class="list-item">
+            <div class="grow">
+              <div class="title">{{ e.title }}</div>
+              <div class="sub">{{ e.subject_name or 'General' }} · {{ e.exam_date }}</div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="grid-2">
+    {% for day in week %}
+      <div class="card week-day">
+        <div class="date">{{ day.date }}<span class="day">{{ day.date }}</span></div>
+        <div class="sub" style="color:var(--muted); margin-top:4px">
+          {% if day.studied > 0 %}Allaqachon {{ day.studied }} daqiqa o'qidingiz{% else %}Hali o'qimagan{% endif %}
+        </div>
+        <div class="plan-item" style="opacity:0.6; background:none; border:none; padding:0">
+          <div class="p-time">09:00–12:00</div>
+          <div class="grow sub">Bo'sh vaqt (ertalab)</div>
+        </div>
+        <div class="plan-item" style="opacity:0.6; background:none; border:none; padding:0">
+          <div class="p-time">14:00–16:00</div>
+          <div class="grow sub">Bo'sh vaqt (tushdan keyin)</div>
+        </div>
+        <div class="plan-item" style="opacity:0.6; background:none; border:none; padding:0">
+          <div class="p-time">19:00–21:30</div>
+          <div class="grow sub">Bo'sh vaqt (kechqurun)</div>
+        </div>
+      {% if day.tasks %}
+        {% for item in day.tasks %}
+            <div class="plan-item">
+              <span class="dot" style="background:{{ item.subject_color }}"></span>
+              <div class="p-time">{{ item.minutes }} min</div>
+              <div class="grow">
+                <div style="font-weight:600">{{ item.title }}</div>
+                <div class="sub" style="color:var(--muted)">{{ item.subject }}</div>
+              </div>
+              <span class="tag" style="background:{{ item.subject_color }}">{{ item.type }}</span>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="empty"><div class="emoji">🌤️</div><p>Bu kun uchun reja yo'q</p></div>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

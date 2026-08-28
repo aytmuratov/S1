@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}AI Study Assistant — AI Study Planner{% endblock %}
+{% block content %}
+<div class="container mt-6">
+  <div class="page-head">
+    <div>
+      <h1>🧠 AI Study Assistant</h1>
+      <p class="sub-title">Personalized study plan, generated just for you</p>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>⚙️ Configure your plan</h3>
+      <p style="color:var(--muted); margin:8px 0 18px">Tell me about your goal, free time, and focus areas. I'll build a complete 7-day schedule with study techniques built in.</p>
+      <form id="aiForm">
+        <div class="field">
+          <label>🎯 Your Goal</label>
+          <input class="input" type="text" name="goal" placeholder="e.g. Pass Math final with an A" value="Improve my grades">
+        </div>
+        <div class="field">
+          <label>⏱ Free hours per day</label>
+          <input class="input" type="number" name="free_hours" min="1" max="12" value="2">
+        </div>
+        <div class="field">
+          <label>📚 Focus subjects (optional)</label>
+          <div style="display:flex; flex-wrap:wrap; gap:8px">
+            {% if subjects %}
+              {% for s in subjects %}
+                <label style="display:flex; align-items:center; gap:6px; font-size:0.85rem; cursor:pointer">
+                  <input type="checkbox" name="subjects" value="{{ s.id }}"> {{ s.icon }} {{ s.name }}
+                </label>
+              {% endfor %}
+            {% else %}
+              <span style="color:var(--muted); font-size:0.9rem">Add subjects first to focus your plan.</span>
+            {% endif %}
+          </div>
+        </div>
+        <button class="btn btn-block mt-4" type="submit" id="aiBtn">✨ Generate My Study Plan</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div id="aiOutput">
+        <div class="ai-bubble">
+          <div class="msg">👋 Hi! I'm your AI study assistant. I'll generate a personalized study plan based on your subjects, free time, and goals. Configure the options and hit generate!</div>
+        </div>
+        <div class="empty" style="padding:10px">
+          <div class="emoji">📈</div>
+          <p>Your AI-generated plan will appear here.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.getElementById('aiForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const output = document.getElementById('aiOutput');
+    const btn = document.getElementById('aiBtn');
+    btn.disabled = true;
+    btn.textContent = '⏳ Generating...';
+
+    output.innerHTML = '<div class="ai-bubble"><div class="msg typing">🤖 Thinking about the best study strategy for you</div></div>';
+
+    try {
+      const form = new FormData(e.target);
+      const res = await fetch('{{ url_for("assistant_generate") }}', { method: 'POST', body: form });
+      const plan = await res.json();
+      if (plan.error) throw new Error(plan.error);
+
+      let html = '<div class="ai-bubble"><div class="msg"><strong>🎯 Plan summary:</strong> ' + plan.summary + '</div></div>';
+
+      plan.days.forEach(function (day) {
+        html += '<div class="card plan" style="margin-bottom:14px; border-left:4px solid #6366f1">';
+        html += '<h4>' + day.day + ' · ' + day.date + '</h4>';
+        day.items.forEach(function (item) {
+          html += '<div class="plan-item">';
+          html += '<span class="dot" style="background:' + item.subject_color + '"></span>';
+          html += '<div class="grow"><div style="font-weight:600">' + item.activity + '</div>';
+          html += '<div class="sub" style="color:var(--muted)">' + item.subject_icon + ' ' + item.subject + '</div></div>';
+          html += '<span class="tag" style="background:' + item.subject_color + '">' + item.minutes + ' min</span>';
+          html += '</div>';
+        });
+        html += '</div>';
+      });
+
+      html += '<div class="card" style="margin-top:6px"><h4>💡 Study tips</h4><ul style="margin:10px 0 0 18px; color:var(--muted); line-height:1.8">';
+      plan.tips.forEach(function (t) { html += '<li>' + t + '</li>'; });
+      html += '</ul></div>';
+
+      // Render output in a scrollable area
+      output.innerHTML = html;
+      output.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (err) {
+      output.innerHTML = '<div class="ai-bubble"><div class="msg">❌ Sorry, something went wrong generating your plan. Please try again.</div></div>';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '✨ Generate My Study Plan';
+    }
+  });
+</script>
+{% endblock %}

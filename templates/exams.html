@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Exams — AI Study Planner{% endblock %}
+{% block content %}
+<div class="container mt-6">
+  <div class="page-head">
+    <div>
+      <h1>⏰ Exams</h1>
+      <p class="sub-title">Imtihonlar va ortga hisoblash</p>
+    </div>
+    <button class="btn" onclick="openModal('addExamModal')">+ Add Exam</button>
+  </div>
+
+  {% if exams %}
+    <div class="grid-3">
+      {% for e in exams %}
+        {% set urgent = e._days is defined and e._days <= 7 and e._days >= 0 %}
+        <div class="card" style="border-top:4px solid {{ e.subject_color or '#6366f1' }}">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <span class="card-icon">{{ e.subject_icon or '📄' }}</span>
+            {% if e._days is defined and e._days < 0 %}
+              <span class="badge badge-done">O'tib ketgan</span>
+            {% elif e._days is defined and e._days == 0 %}
+              <span class="badge badge-high">Bugun!</span>
+            {% elif urgent %}
+              <span class="badge badge-high">{{ e._days }} kun qoldi</span>
+            {% else %}
+              <span class="badge badge-medium">{{ e._days if e._days is defined else '?' }} kun qoldi</span>
+            {% endif %}
+          </div>
+          <h3>{{ e.title }}</h3>
+          <p>{{ e.subject_name or 'General' }}</p>
+          <div class="sub" style="color:var(--muted)">{{ e.exam_date }}</div>
+          {% if e.description %}
+            <div class="sub" style="margin-top:8px">{{ e.description }}</div>
+          {% endif %}
+          <div style="display:flex;gap:8px;margin-top:16px">
+            <button class="btn btn-ghost btn-sm" onclick="openModal('editExam{{ e.id }}')">Edit</button>
+            <a class="btn btn-danger btn-sm" href="{{ url_for('delete_exam', eid=e.id) }}" data-confirm="Delete this exam?">Delete</a>
+          </div>
+        </div>
+
+        <!-- Edit modal -->
+        <div class="modal" id="editExam{{ e.id }}">
+          <div class="modal-content">
+            <div class="modal-head">
+              <h3>✏️ Edit {{ e.title }}</h3>
+              <button class="modal-close" onclick="closeModal('editExam{{ e.id }}')">&times;</button>
+            </div>
+            <form method="post" action="{{ url_for('edit_exam', eid=e.id) }}">
+              <div class="field">
+                <label>Title</label>
+                <input class="input" type="text" name="title" value="{{ e.title }}" required>
+              </div>
+              <div class="form-row">
+                <div class="field">
+                  <label>Subject</label>
+                  <select class="input" name="subject_id">
+                    <option value="">General</option>
+                    {% for s in subjects %}
+                      <option value="{{ s.id }}" {{ 'selected' if s.id == e.subject_id }}>{{ s.icon }} {{ s.name }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Exam Date</label>
+                  <input class="input" type="date" name="exam_date" value="{{ e.exam_date }}" required>
+                </div>
+              </div>
+              <div class="field">
+                <label>Description</label>
+                <textarea class="input" name="description">{{ e.description or '' }}</textarea>
+              </div>
+              <button class="btn btn-block" type="submit">Save Changes</button>
+            </form>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card">
+      <div class="empty">
+        <div class="emoji">⏰</div>
+        <p>Hali imtihon qo'shilmagan.</p>
+        <div style="margin-top:14px"><button class="btn" onclick="openModal('addExamModal')">+ Add Your First Exam</button></div>
+      </div>
+    </div>
+  {% endif %}
+</div>
+
+<!-- Add exam modal -->
+<div class="modal" id="addExamModal">
+  <div class="modal-content">
+    <div class="modal-head">
+      <h3>➕ Add Exam</h3>
+      <button class="modal-close" onclick="closeModal('addExamModal')">&times;</button>
+    </div>
+    <form method="post" action="{{ url_for('add_exam') }}">
+      <div class="field">
+        <label>Title *</label>
+        <input class="input" type="text" name="title" placeholder="e.g. Math Final Exam" required>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label>Subject</label>
+          <select class="input" name="subject_id">
+            <option value="">General</option>
+            {% for s in subjects %}
+              <option value="{{ s.id }}">{{ s.icon }} {{ s.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label>Exam Date *</label>
+          <input class="input" type="date" name="exam_date" required>
+        </div>
+      </div>
+      <div class="field">
+        <label>Description</label>
+        <textarea class="input" name="description" placeholder="Optional..."></textarea>
+      </div>
+      <button class="btn btn-block" type="submit">Add Exam</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Subjects — AI Study Planner{% endblock %}
+{% block content %}
+<div class="container mt-6">
+  <div class="page-head">
+    <div>
+      <h1>📚 Subjects</h1>
+      <p class="sub-title">Organize the subjects you're studying</p>
+    </div>
+    <button class="btn" onclick="openModal('addSubjectModal')">+ Add Subject</button>
+  </div>
+
+  {% if subjects %}
+    <div class="grid grid-3">
+      {% for s in subjects %}
+      <div class="card" style="border-top:4px solid {{ s.color }}">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start">
+          <span class="card-icon" style="background:{{ s.color }}22">{{ s.icon }}</span>
+          <span class="badge badge-{{ s.priority }}">{{ s.priority }}</span>
+        </div>
+        <h3>{{ s.name }}</h3>
+        <p>Goal: {{ s.goal_hours }}h</p>
+        <div class="sub" style="color:var(--muted); margin-top:4px">
+          Study time: {{ stats.get(s.id, 0) // 60 }}h {{ stats.get(s.id, 0) % 60 }}m
+        </div>
+        {% if s._total_hw %}
+          <div style="margin-top:10px">
+            <div class="hbar-track"><div class="hbar-fill" style="width:{{ (s._done_hw / s._total_hw * 100) if s._total_hw else 0 }}%"></div></div>
+            <div class="sub" style="color:var(--muted); margin-top:4px">{{ s._done_hw }}/{{ s._total_hw }} homework done</div>
+          </div>
+        {% endif %}
+        <div style="display:flex; gap:8px; margin-top:16px">
+          <button class="btn btn-ghost btn-sm" onclick="openModal('editSubject{{ s.id }}')">Edit</button>
+          <a class="btn btn-danger btn-sm" href="{{ url_for('delete_subject', sid=s.id) }}" data-confirm="Delete this subject? Related homework may be unlinked.">Delete</a>
+        </div>
+      </div>
+
+      <!-- Edit modal -->
+      <div class="modal" id="editSubject{{ s.id }}">
+        <div class="modal-content">
+          <div class="modal-head">
+            <h3>✏️ Edit {{ s.name }}</h3>
+            <button class="modal-close" onclick="closeModal('editSubject{{ s.id }}')">&times;</button>
+          </div>
+          <form method="post" action="{{ url_for('edit_subject', sid=s.id) }}">
+            <div class="field">
+              <label>Name</label>
+              <input class="input" type="text" name="name" value="{{ s.name }}" required>
+            </div>
+            <div class="form-row-3">
+              <div class="field">
+                <label>Icon</label>
+                <input class="input" type="text" name="icon" value="{{ s.icon }}">
+              </div>
+              <div class="field">
+                <label>Color</label>
+                <input class="input" type="color" name="color" value="{{ s.color }}" style="padding:4px;height:44px">
+              </div>
+              <div class="field">
+                <label>Goal (h)</label>
+                <input class="input" type="number" name="goal_hours" value="{{ s.goal_hours }}" min="0">
+              </div>
+            </div>
+            <div class="field">
+              <label>Priority</label>
+              <select class="input" name="priority">
+                <option value="high" {{ 'selected' if s.priority=='high' }}>High</option>
+                <option value="medium" {{ 'selected' if s.priority=='medium' }}>Medium</option>
+                <option value="low" {{ 'selected' if s.priority=='low' }}>Low</option>
+              </select>
+            </div>
+            <button class="btn btn-block" type="submit">Save Changes</button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card">
+      <div class="empty">
+        <div class="emoji">📚</div>
+        <p>You haven't added any subjects yet.</p>
+        <div style="margin-top:14px"><button class="btn" onclick="openModal('addSubjectModal')">+ Add Your First Subject</button></div>
+      </div>
+    </div>
+  {% endif %}
+</div>
+
+<!-- Add subject modal -->
+<div class="modal" id="addSubjectModal">
+  <div class="modal-content">
+    <div class="modal-head">
+      <h3>➕ Add Subject</h3>
+      <button class="modal-close" onclick="closeModal('addSubjectModal')">&times;</button>
+    </div>
+    <form method="post" action="{{ url_for('add_subject') }}">
+      <div class="field">
+        <label>Name *</label>
+        <input class="input" type="text" name="name" placeholder="e.g. Mathematics" required>
+      </div>
+      <div class="form-row-3">
+        <div class="field">
+          <label>Icon</label>
+          <input class="input" type="text" name="icon" placeholder="📚" value="📚">
+        </div>
+        <div class="field">
+          <label>Color</label>
+          <input class="input" type="color" name="color" value="#6366f1" style="padding:4px;height:44px">
+        </div>
+        <div class="field">
+          <label>Goal (h)</label>
+          <input class="input" type="number" name="goal_hours" value="5" min="0">
+        </div>
+      </div>
+      <div class="field">
+        <label>Priority</label>
+        <select class="input" name="priority">
+          <option value="high">High</option>
+          <option value="medium" selected>Medium</option>
+          <option value="low">Low</option>
+        </select>
+      </div>
+      <button class="btn btn-block" type="submit">Add Subject</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

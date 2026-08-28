@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Register — AI Study Planner{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-logo">
+    <a href="{{ url_for('home') }}" class="brand" style="justify-content:center">
+      <span class="brand-logo">🎓</span>
+      <span>Study<span class="grad">Planner</span></span>
+    </a>
+  </div>
+  <div class="card card-form" style="margin:0 auto">
+    <h2 class="form-title">Create your account 🚀</h2>
+    <form method="post" action="{{ url_for('register') }}">
+      <div class="form-row">
+        <div class="field">
+          <label>Full Name</label>
+          <input class="input" type="text" name="full_name" placeholder="Ada Lovelace">
+        </div>
+        <div class="field">
+          <label>Username *</label>
+          <input class="input" type="text" name="username" placeholder="adalovelace" required>
+        </div>
+      </div>
+      <div class="field">
+        <label>Email *</label>
+        <input class="input" type="email" name="email" placeholder="ada@example.com" required>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label>Password *</label>
+          <input class="input" type="password" name="password" placeholder="min 6 characters" required>
+        </div>
+        <div class="field">
+          <label>Confirm Password *</label>
+          <input class="input" type="password" name="confirm" placeholder="repeat password" required>
+        </div>
+      </div>
+      <button class="btn btn-block" type="submit">Create Account</button>
+    </form>
+    <div class="auth-alt">
+      Already have an account? <a href="{{ url_for('login') }}">Login</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

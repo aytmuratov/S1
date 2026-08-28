@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — AI Study Planner{% endblock %}
+{% block content %}
+<div class="container mt-6">
+  <div class="welcome">
+    <h1>Welcome back, <span class="grad">{{ user.full_name or user.username }}!</span> 👋</h1>
+    <p id="todayDisplay"></p>
+  </div>
+
+  <div class="grid grid-4">
+    <div class="card">
+      <div class="card-icon">📚</div>
+      <h3 class="stat-number">{{ subjects|length }}</h3>
+      <p>Subjects</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">📝</div>
+      <h3 class="stat-number">{{ completed_homework }}/{{ total_homework }}</h3>
+      <p>Homework Completed</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">⏰</div>
+      <h3 class="stat-number">{{ "%.0f"|format(total_minutes / 60) }}h</h3>
+      <p>Total Study Time</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">✍️</div>
+      <h3 class="stat-number">{{ pending_count }}</h3>
+      <p>Pending Tasks</p>
+    </div>
+  </div>
+
+  <div class="grid-2 mt-6">
+    <!-- Upcoming homework -->
+    <div class="card">
+      <div class="page-head" style="margin-bottom:14px">
+        <div>
+          <h3>Upcoming Homework</h3>
+          <p class="sub-title">Your tasks to focus on</p>
+        </div>
+        <a href="{{ url_for('homework') }}" class="btn btn-outline btn-sm">View all</a>
+      </div>
+      {% if homework %}
+        {% for h in homework[:5] %}
+          {% if h.status != 'done' %}
+          <div class="list-item">
+            <span class="dot" style="background:{{ h.subject_color or '#6366f1' }}"></span>
+            <div class="grow">
+              <div class="title">{{ h.title }}</div>
+              <div class="sub">{{ h.subject_name or 'General' }} · due {{ h.due_date or 'No date' }}</div>
+            </div>
+            <span class="badge badge-{{ h.priority }}">{{ h.priority }}</span>
+          </div>
+          {% endif %}
+        {% endfor %}
+      {% else %}
+        <div class="empty">
+          <div class="emoji">🎉</div>
+          <p>No homework yet. Add your first task!</p>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Next exam countdown -->
+    <div class="card">
+      <div class="page-head" style="margin-bottom:14px">
+        <div>
+          <h3>Exam Countdown</h3>
+          <p class="sub-title">Upcoming exams</p>
+        </div>
+      </div>
+      {% if next_exam %}
+        <div class="countdown-ring">
+          <div class="count-unit">
+            <div class="num" data-exam-date="{{ next_exam.exam_date }}">{{ countdown }}</div>
+            <div class="lbl">Days left</div>
+          </div>
+        </div>
+        <div style="text-align:center">
+          <h3>{{ next_exam.title }}</h3>
+          <p style="color:var(--muted)">{{ next_exam.subject_name or 'General' }} · {{ next_exam.exam_date }}</p>
+          <a href="{{ url_for('exams') }}" class="btn btn-outline btn-sm mt-4">All exams</a>
+        </div>
+      {% else %}
+        <div class="empty">
+          <div class="emoji">📅</div>
+          <p>No upcoming exams soon.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="grid-2 mt-6">
+    <!-- Recent activity -->
+    <div class="card">
+      <div class="page-head" style="margin-bottom:14px">
+        <div>
+          <h3>Recent Study Activity</h3>
+          <p class="sub-title">Your latest sessions</p>
+        </div>
+        <a href="{{ url_for('progress') }}" class="btn btn-outline btn-sm">Progress</a>
+      </div>
+      {% if sessions %}
+        {% for s in sessions[:5] %}
+          <div class="list-item">
+            <span class="dot" style="background:{{ s.subject_color or '#6366f1' }}"></span>
+            <div class="grow">
+              <div class="title">{{ s.subject_name or 'General' }} — {{ s.duration_minutes }} min</div>
+              <div class="sub">{{ s.date }}{% if s.notes %} · {{ s.notes }}{% endif %}</div>
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty">
+          <div class="emoji">📖</div>
+          <p>No study sessions yet. Log some time in Progress!</p>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Quick actions -->
+    <div class="card">
+      <div class="page-head" style="margin-bottom:14px">
+        <div>
+          <h3>Quick Actions</h3>
+          <p class="sub-title">Jump right in</p>
+        </div>
+      </div>
+      <div class="grid-2">
+        <a href="{{ url_for('subjects') }}" class="btn">+ Subject</a>
+        <a href="{{ url_for('homework') }}" class="btn" onclick="event.preventDefault(); openModal('hwModal')">+ Homework</a>
+        <a href="{{ url_for('planner') }}" class="btn btn-outline">Weekly Plan</a>
+        <a href="{{ url_for('assistant') }}" class="btn btn-outline">AI Assistant</a>
+      </div>
+      <div style="margin-top:16px" class="sub" style="color:var(--muted)">💡 Tip: Use the AI Assistant to build a personalized study plan that fits your free time and goals.</div>
+    </div>
+  </div>
+</div>
+
+{% include "_homework_modal.html" %}
+{% endblock %}

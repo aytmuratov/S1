@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}AI Study Planner — Plan Smart, Study Better{% endblock %}
+{% block content %}
+<header class="hero">
+  <h1>Plan Smart.<br><span class="grad">Study Better.</span></h1>
+  <p>Your all-in-one AI-powered study companion. Organize subjects, track homework, count down to exams, and get personalized AI study plans — all in one beautiful dashboard.</p>
+  <div class="hero-actions">
+    {% if session.get('user_id') %}
+      <a href="{{ url_for('dashboard') }}" class="btn">Go to Dashboard →</a>
+    {% else %}
+      <a href="{{ url_for('register') }}" class="btn">Get Started Free</a>
+      <a href="{{ url_for('login') }}" class="btn btn-outline">Login</a>
+    {% endif %}
+  </div>
+</header>
+
+<section class="features container">
+  <div class="features-header">
+    <h2>Everything you need to succeed</h2>
+    <p>A complete study ecosystem designed for modern students.</p>
+  </div>
+  <div class="grid grid-3">
+    <div class="card">
+      <div class="card-icon">🧠</div>
+      <h3>AI Study Assistant</h3>
+      <p>Generate personalized study plans based on your subjects, free time, and goals. Smart scheduling, automatic.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">📅</div>
+      <h3>Daily & Weekly Planner</h3>
+      <p>An organized week-by-week plan that schedules homework and review sessions into your free time slots.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">⏰</div>
+      <h3>Exam Countdown</h3>
+      <p>Never lose track again. Live countdown timers keep you focused on the exams that matter most.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">📈</div>
+      <h3>Progress Tracking</h3>
+      <p>Beautiful charts show your study time per subject and daily trends. Watch your consistency grow.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">📚</div>
+      <h3>Subjects & Homework</h3>
+      <p>Organize all your subjects, add and manage homework with search, filtering, priorities, and statuses.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🌙</div>
+      <h3>Beautiful & Responsive</h3>
+      <p>Modern dark/light mode with smooth animations. Works perfectly on PC, tablet, and mobile.</p>
+    </div>
+  </div>
+</section>
+
+<section class="container">
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-icon">🎯</div>
+      <h3>How it works</h3>
+      <p style="margin-top:10px">
+        <strong>1.</strong> Create a free account<br>
+        <strong>2.</strong> Add your subjects and homework<br>
+        <strong>3.</strong> Set your goals & free time<br>
+        <strong>4.</strong> Let the AI build your plan & track progress
+      </p>
+    </div>
+    <div class="card">
+      <div class="card-icon float">✨</div>
+      <h3>Ready to level up your studies?</h3>
+      <p style="margin-top:10px">Join students who plan smart and study better. It's completely free — just register and start.</p>
+      <div style="margin-top:16px">
+        {% if session.get('user_id') %}
+          <a href="{{ url_for('dashboard') }}" class="btn">Open Dashboard</a>
+        {% else %}
+          <a href="{{ url_for('register') }}" class="btn">Create Free Account</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

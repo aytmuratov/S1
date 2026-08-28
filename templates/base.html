@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}AI Study Planner{% endblock %}</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <meta name="x-theme" content="{{ session.get('theme', 'dark') }}">
+</head>
+<body data-theme="{{ session.get('theme', 'dark') }}" data-theme-url="{{ url_for('set_theme', theme='X') }}" data-user="{{ session.get('user_id', '') }}">
+
+<script>
+  // Set theme before page renders to avoid flash
+  (function () {
+    var meta = document.querySelector('meta[name="x-theme"]');
+    document.body.setAttribute('data-theme', meta ? meta.getAttribute('content') : 'dark');
+  })();
+</script>
+
+{% if session.get('user_id') %}
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="{{ url_for('dashboard') }}" class="brand">
+      <span class="brand-logo">🎓</span>
+      <span>Study<span class="grad">Planner</span></span>
+    </a>
+    <div class="nav-links">
+      <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' }}">Dashboard</a>
+      <a href="{{ url_for('subjects') }}" class="{{ 'active' if request.endpoint in ['subjects'] }}">Subjects</a>
+      <a href="{{ url_for('homework') }}" class="{{ 'active' if request.endpoint in ['homework', 'add_homework', 'edit_homework'] }}">Homework</a>
+      <a href="{{ url_for('planner') }}" class="{{ 'active' if request.endpoint == 'planner' }}">Planner</a>
+      <a href="{{ url_for('exams') }}" class="{{ 'active' if request.endpoint in ['exams', 'add_exam', 'edit_exam'] }}">Exams</a>
+      <a href="{{ url_for('progress') }}" class="{{ 'active' if request.endpoint in ['progress', 'log_session'] }}">Progress</a>
+      <a href="{{ url_for('assistant') }}" class="{{ 'active' if request.endpoint == 'assistant' }}">AI Assistant</a>
+    </div>
+    <div class="nav-user">
+      <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()" title="Toggle theme">
+        {{ '☀️' if session.get('theme', 'dark') == 'dark' else '🌙' }}
+      </button>
+      <a href="{{ url_for('profile') }}" class="btn btn-ghost btn-sm">👤 {{ session.get('username', 'Me') }}</a>
+      <a href="{{ url_for('logout') }}" class="btn btn-ghost btn-sm">Logout</a>
+    </div>
+  </div>
+</nav>
+{% endif %}
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-wrap">
+      {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+{% if session.get('user_id') %}
+<footer class="footer">
+  <p>🎓 AI Study Planner — plan smart, study better. Built with Flask & SQLite.</p>
+</footer>
+{% endif %}
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
